@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stop nginx gracefully; fall back to SIGKILL if it refuses to exit.
+# 兼容旧用法：停止 nginx。实际逻辑在 nginx.sh 里。
 #
 # Usage:
 #   chmod +x stop-mac.sh
@@ -12,33 +12,4 @@
 set -u
 
 cd "$(dirname "$0")" || exit 1
-
-if ! pgrep -x nginx >/dev/null 2>&1; then
-    echo "[INFO] nginx is not running."
-    exit 0
-fi
-
-echo "Stopping nginx gracefully ..."
-
-# 当前目录有解压版 nginx 就用它，否则用 PATH 里的（brew 安装）
-if [ -x ./nginx ]; then
-    ./nginx -s stop 2>/dev/null
-else
-    nginx -s stop 2>/dev/null
-fi
-
-sleep 2
-
-if pgrep -x nginx >/dev/null 2>&1; then
-    echo "Graceful stop failed, sending SIGKILL ..."
-    pkill -9 -x nginx 2>/dev/null
-    sleep 1
-fi
-
-if pgrep -x nginx >/dev/null 2>&1; then
-    echo "[FAIL] nginx is still running. Try: sudo ./stop-mac.sh"
-    exit 1
-fi
-
-echo "[OK] nginx stopped."
-exit 0
+exec ./nginx.sh stop
