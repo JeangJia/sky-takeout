@@ -85,4 +85,14 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     }
 
+    /**
+     * 删除员工
+     *
+     * @param id
+     */
+    @Override
+    public void delete(Long id) {
+
+    }
+
 }
