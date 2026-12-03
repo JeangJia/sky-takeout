@@ -1,6 +1,7 @@
 package com.sky.controller.admin;
 
 import com.sky.constant.JwtClaimsConstant;
+import com.sky.dto.EmployeeDTO;
 import com.sky.dto.EmployeeLoginDTO;
 import com.sky.entity.Employee;
 import com.sky.properties.JwtProperties;
@@ -41,7 +42,7 @@ public class EmployeeController {
      * @return
      */
     @PostMapping("/login")
-    @Operation( summary = "员工登录")
+    @Operation(summary = "员工登录")
     public Result<EmployeeLoginVO> login(@RequestBody EmployeeLoginDTO employeeLoginDTO) {
         log.info("员工登录：{}", employeeLoginDTO);
 
@@ -71,9 +72,24 @@ public class EmployeeController {
      * @return
      */
     @PostMapping("/logout")
-    @Operation( summary = "员工退出")
+    @Operation(summary = "员工退出")
     public Result<String> logout() {
         return Result.success();
     }
+
+    /**
+     * 添加员工
+     *
+     * @param employeeDTO
+     * @return
+     */
+    @PostMapping("/save")
+    @Operation(summary = "添加员工")
+    public Result<String> save(@RequestBody EmployeeDTO employeeDTO) {
+        log.info("添加员工：{}", employeeDTO);
+        employeeService.save(employeeDTO);
+        return Result.success();
+    }
+
 
 }
