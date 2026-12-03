@@ -23,7 +23,7 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <mybatis.spring>3.0.3</mybatis.spring>
+        <mybatis.plus>3.5.7</mybatis.plus>
         <fastjson>2.0.53</fastjson>
         <commons.lang>2.6</commons.lang>
         <druid>1.2.23</druid>
@@ -38,10 +38,18 @@
     </properties>
     <dependencyManagement>
         <dependencies>
+            <!-- MyBatis-Plus（适配 Spring Boot 3 / Jakarta EE 9+），已内含 mybatis-spring -->
             <dependency>
-                <groupId>org.mybatis.spring.boot</groupId>
-                <artifactId>mybatis-spring-boot-starter</artifactId>
-                <version>${mybatis.spring}</version>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis.plus}</version>
+            </dependency>
+
+            <!-- 实体类中使用的 MyBatis-Plus 注解 -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-annotation</artifactId>
+                <version>${mybatis.plus}</version>
             </dependency>
 
             <dependency>
