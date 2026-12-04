@@ -10,10 +10,10 @@ public class EmployeePageQueryDTO implements Serializable {
     //员工姓名
     private String name;
 
-    //页码
-    private int page;
+    //页码，从1开始
+    private int page = 1;
 
     //每页显示记录数
-    private int pageSize;
+    private int pageSize = 10;
 
 }
