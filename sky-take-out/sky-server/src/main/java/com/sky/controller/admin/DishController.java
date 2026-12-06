@@ -13,6 +13,8 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/admin/dish")
 @Tag(name = "菜品管理")
@@ -37,7 +39,7 @@ public class DishController {
     }
 
     /**
-     * 菜单分也查询
+     * 菜单分页查询
      *
      * @param dishPageQueryDTO
      * @return
@@ -64,4 +66,32 @@ public class DishController {
         return Result.success(dishVO);
     }
 
+
+    /**
+     * 批量删除菜品
+     *
+     * @param ids
+     * @return
+     */
+    @DeleteMapping
+    @Operation(summary = "批量删除菜品")
+    public Result<Void> delete(@RequestParam List<Long> ids) {
+        log.info("批量删除菜品：{}", ids);
+        dishService.deleteBatchByIds(ids);
+        return Result.success();
+    }
+
+    /**
+     * 更新菜品以及口味
+     *
+     * @param dishDTO
+     * @return
+     */
+    @PutMapping
+    @Operation(summary = "更新菜品")
+    public Result<Void> update(@RequestBody DishDTO dishDTO) {
+        log.info("更新菜品：{}", dishDTO);
+        dishService.updateByIdWithFlavor(dishDTO);
+        return Result.success();
+    }
 }

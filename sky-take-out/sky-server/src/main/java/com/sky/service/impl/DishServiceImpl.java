@@ -2,14 +2,19 @@ package com.sky.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.sky.constant.MessageConstant;
+import com.sky.constant.StatusConstant;
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Category;
 import com.sky.entity.Dish;
 import com.sky.entity.DishFlavor;
+import com.sky.entity.SetmealDish;
+import com.sky.exception.DeletionNotAllowedException;
 import com.sky.mapper.CategoryMapper;
 import com.sky.mapper.DishFlavorMapper;
 import com.sky.mapper.DishMapper;
+import com.sky.mapper.SetmealDishMapper;
 import com.sky.result.PageResult;
 import com.sky.service.DishService;
 import com.sky.vo.DishVO;
@@ -34,6 +39,8 @@ public class DishServiceImpl implements DishService {
     private DishFlavorMapper dishFlavorMapper;
     @Autowired
     private CategoryMapper categoryMapper;
+    @Autowired
+    private SetmealDishMapper setmealDishMapper;
 
     /**
      * 保存菜品
@@ -127,4 +134,61 @@ public class DishServiceImpl implements DishService {
         }
         return dishVO;
     }
+
+    /**
+     * 批量删除菜品
+     *
+     * @param ids
+     */
+    @Override
+    public void deleteBatchByIds(List<Long> ids) {
+        log.info("批量删除菜品：{}", ids);
+        for (Long id : ids) {
+            Dish dish = dishMapper.selectById(id);
+            if (dish == null) {
+                continue;
+            }
+            // 起售中的菜品不能删除
+            if (StatusConstant.ENABLE.equals(dish.getStatus())) {
+                throw new DeletionNotAllowedException(MessageConstant.DISH_ON_SALE);
+            }
+            // 检查菜品是否被套餐引用
+            Long count = setmealDishMapper.selectCount(
+                    Wrappers.<SetmealDish>lambdaQuery().eq(SetmealDish::getDishId, id));
+            if (count > 0) {
+                throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
+            }
+            // 删除菜品口味
+            dishFlavorMapper.delete(Wrappers.<DishFlavor>lambdaQuery().eq(DishFlavor::getDishId, id));
+            // 删除菜品
+            dishMapper.deleteById(id);
+        }
+    }
+
+    /**
+     * 更新菜品信息及其口味
+     *
+     * @param dishDTO
+     */
+    @Override
+    public void updateByIdWithFlavor(DishDTO dishDTO) {
+        Dish dish = new Dish();
+        BeanUtils.copyProperties(dishDTO, dish);
+        dishMapper.updateById(dish);
+
+        // 删除原有口味数据
+        dishFlavorMapper.delete(Wrappers.<DishFlavor>lambdaQuery()
+                .eq(DishFlavor::getDishId, dishDTO.getId()));
+
+        // 重新插入口味数据
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        if (flavors != null && !flavors.isEmpty()) {
+            for (DishFlavor flavor : flavors) {
+                flavor.setDishId(dishDTO.getId());
+                dishFlavorMapper.insert(flavor);
+            }
+        }
+    }
+
+
 }
